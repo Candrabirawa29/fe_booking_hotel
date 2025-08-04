@@ -1,9 +1,9 @@
 // src/services/api.ts
-import axios, { AxiosInstance, AxiosResponse, AxiosError } from 'axios';
+import axios, { AxiosInstance, AxiosResponse, AxiosError, InternalAxiosRequestConfig } from 'axios'; // Import InternalAxiosRequestConfig
 
 // Definisikan base URL API Anda.
 // Idealnya, ambil dari environment variable (.env) agar mudah diubah.
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://6c671c03045d.ngrok-free.app/api'; // Ganti dengan URL API Anda
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api'; // Ganti dengan URL API Anda
 
 const api: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
@@ -14,12 +14,18 @@ const api: AxiosInstance = axios.create({
 });
 
 // --- INTERCEPTOR UNTUK MENAMBAHKAN BEARER TOKEN ---
+// Perbaikan ada di sini: Gunakan InternalAxiosRequestConfig
 api.interceptors.request.use(
-  (config) => {
+  (config: InternalAxiosRequestConfig) => {
     // Dapatkan token dari localStorage atau sumber lain yang Anda gunakan
     const token = localStorage.getItem('authToken'); // Misal: 'authToken' adalah kunci untuk token Anda
 
     if (token) {
+      // Pastikan headers ada dan merupakan objek.
+      // Axios biasanya memastikan headers ada, tapi pengecekan ini lebih aman.
+      if (!config.headers) {
+        config.headers = {};
+      }
       // Tambahkan header Authorization jika token ada
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -42,9 +48,10 @@ api.interceptors.response.use(
       // Contoh: Menangani Unauthorized (401) - Token expired atau tidak valid
       if (error.response.status === 401) {
         console.warn('Unauthorized request. Token might be invalid or expired.');
-        // Contoh: Redirect ke halaman login atau lakukan refresh token
-        // window.location.href = '/login';
-        // Atau: Anda bisa emit event untuk memberitahu aplikasi global
+        // Redirect ke halaman login atau lakukan refresh token
+        // Catatan: Jika Anda menggunakan AuthContext, Anda bisa memanggil logout di sini
+        // Misalnya, jika Anda punya access ke AuthContext.
+        // window.location.href = '/login'; // HATI-HATI! Ini akan merefresh seluruh halaman
       }
       // Anda bisa menambahkan penanganan untuk status code lain (403 Forbidden, 404 Not Found, dll.)
     } else if (error.request) {

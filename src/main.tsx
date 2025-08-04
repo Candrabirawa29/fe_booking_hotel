@@ -1,15 +1,17 @@
+// src/main.tsx (atau index.tsx)
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom'; // Mengimpor BrowserRouter
-import App from './App'; // Komponen utama aplikasi Anda
-import './index.css'; // Pastikan untuk mengimpor CSS global atau Tailwind CSS
+import { BrowserRouter as Router } from 'react-router-dom'; // Jika pakai React Router
+import App from './App.tsx';
+import { AuthProvider } from './context/AuthContext.tsx'; // Import AuthProvider
+import './index.css';
 
-// Membungkus komponen <App> di dalam <BrowserRouter>
-// Ini memungkinkan semua komponen di dalam <App> untuk menggunakan fitur routing
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
-  </React.StrictMode>
+    <AuthProvider> {/* Bungkus di sini */}
+      <Router> {/* Router biasanya di dalam AuthProvider agar bisa redirect */}
+        <App />
+      </Router>
+    </AuthProvider>
+  </React.StrictMode>,
 );
